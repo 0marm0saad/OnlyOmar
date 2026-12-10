@@ -1485,17 +1485,24 @@ ul {
 .modal-panel {
   width: min(100%, 820px);
   max-height: 92vh;
+  max-height: 92dvh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   background: var(--bg-card-elevated);
   border: 1px solid var(--border-violet);
   border-radius: var(--radius-lg);
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.78);
   transform: translateY(16px) scale(0.97);
-  transition: transform 0.28s var(--ease-out);
+  transition: transform 0.28s var(--ease-out), width 0.25s var(--ease-out);
 }
 
 .modal-panel--compact {
   width: min(100%, 560px);
+}
+
+.modal-panel.is-portrait-modal {
+  width: min(100%, 520px);
 }
 
 .modal-backdrop.is-open .modal-panel {
@@ -1527,8 +1534,8 @@ ul {
 }
 
 .modal-close {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 8px;
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
@@ -1552,21 +1559,86 @@ ul {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 52vh;
+  min-height: 240px;
+  max-height: 56vh;
+  max-height: 56dvh;
   border-radius: var(--radius-md);
   overflow: hidden;
-  background: #040712;
-  border: 1px solid var(--border-subtle);
+  background-color: #040712;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(124, 92, 255, 0.28);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
   margin-bottom: 1rem;
+  direction: ltr;
+}
+
+.modal-video-stage.is-portrait {
+  width: min(100%, clamp(240px, calc(60vh * 9 / 16), 340px));
+  width: min(100%, clamp(240px, calc(60dvh * 9 / 16), 340px));
+  aspect-ratio: 9 / 16;
+  height: auto;
+  min-height: 380px;
+  max-height: none;
+  margin-inline: auto;
+  border-radius: 16px;
+}
+
+.modal-video-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(6, 9, 22, 0.35), rgba(6, 9, 22, 0.72));
+  z-index: 1;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.modal-video-stage::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border-radius: 50%;
+  border: 3px solid rgba(165, 142, 255, 0.25);
+  border-top-color: #a58eff;
+  animation: modalSpin 0.8s linear infinite;
+  z-index: 2;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.modal-video-stage.is-loaded::before,
+.modal-video-stage.is-loaded::after {
+  opacity: 0;
+}
+
+@keyframes modalSpin {
+  to { transform: rotate(360deg); }
 }
 
 .modal-video-stage iframe,
 .modal-video-stage video,
 .modal-video-stage img {
+  position: relative;
+  z-index: 3;
   width: 100%;
   height: 100%;
   border: 0;
   display: block;
+}
+
+.modal-video-stage iframe {
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  background: #000000;
+}
+
+.modal-video-stage.is-loaded iframe {
+  opacity: 1;
 }
 
 .modal-video-stage video {
@@ -2077,21 +2149,63 @@ select.form-control {
     margin-top: 1.25rem;
   }
 
-  /* Phone Modals */
+  /* Phone Modals — Full-Height Portrait Reels & Clean Widescreen Stage */
   .modal-backdrop {
-    padding: 0.75rem;
+    padding: 0.45rem;
+  }
+
+  .modal-panel {
+    max-height: 94vh;
+    max-height: 94dvh;
+    border-radius: 18px;
   }
 
   .modal-head {
-    padding: 0.95rem 1.1rem;
+    padding: 0.78rem 0.95rem;
+    gap: 0.65rem;
+  }
+
+  .modal-head h3 {
+    font-size: 0.98rem;
   }
 
   .modal-body {
-    padding: 1rem 1.1rem 1.15rem;
+    padding: 0.78rem 0.9rem 1rem;
   }
 
   .modal-video-stage {
-    max-height: 36vh;
+    aspect-ratio: 16 / 9;
+    min-height: 245px;
+    max-height: 46vh;
+    max-height: 46dvh;
+    border-radius: 12px;
+    margin-bottom: 0.85rem;
+  }
+
+  .modal-video-stage.is-portrait {
+    width: min(100%, clamp(240px, calc(60vh * 9 / 16), 340px));
+    width: min(100%, clamp(240px, calc(60dvh * 9 / 16), 340px));
+    aspect-ratio: 9 / 16;
+    height: auto;
+    min-height: 410px;
+    max-height: none;
+    border-radius: 14px;
+  }
+
+  #video-modal-tags {
+    gap: 0.35rem;
+    margin-bottom: 0.7rem !important;
+  }
+
+  #video-modal-tags .tool-tag {
+    font-size: 0.7rem;
+    padding: 0.22rem 0.52rem;
+  }
+
+  .modal-desc {
+    font-size: 0.85rem;
+    line-height: 1.55;
+    margin-bottom: 0.85rem;
   }
 
   .modal-actions {
@@ -2126,6 +2240,22 @@ select.form-control {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.45rem;
+  }
+}
+
+@media (max-height: 540px) {
+  .modal-video-stage {
+    min-height: 200px;
+    max-height: 70vh;
+    max-height: 70dvh;
+  }
+
+  .modal-video-stage.is-portrait {
+    width: auto;
+    height: 70vh;
+    height: 70dvh;
+    min-height: 220px;
+    max-width: 100%;
   }
 }
 
@@ -2867,7 +2997,7 @@ html[dir="rtl"] select.form-control {
         <button type="button" class="modal-close" data-close-modal aria-label="Close video player">✕</button>
       </div>
       <div class="modal-body">
-        <div class="modal-video-stage" id="video-modal-stage"></div>
+        <div class="modal-video-stage" id="video-modal-stage" dir="ltr"></div>
         <div class="tool-tags" id="video-modal-tags" style="margin-bottom: 0.9rem;"></div>
         <p class="modal-desc" id="video-modal-desc"></p>
         <div class="modal-actions">
@@ -3898,7 +4028,13 @@ function closeModal(modal) {
 
   if (modal.id === 'video-modal') {
     const stage = document.getElementById('video-modal-stage');
-    if (stage) stage.innerHTML = '';
+    if (stage) {
+      stage.innerHTML = '';
+      stage.classList.remove('is-loaded', 'is-portrait');
+      stage.style.backgroundImage = '';
+    }
+    const panel = modal.querySelector('.modal-panel');
+    if (panel) panel.classList.remove('is-portrait-modal');
   }
 }
 
@@ -3908,6 +4044,7 @@ function openVideoAt(idx) {
   if (!modal || !video) return;
 
   const copy = video[currentLang];
+  const isPortrait = video.filterGroup === 'reels';
   currentModalListIndex = idx;
   document.getElementById('video-modal-num').textContent = `${video.id} · ${video.duration}`;
   document.getElementById('video-modal-title').textContent = copy.title;
@@ -3922,16 +4059,33 @@ function openVideoAt(idx) {
     tagsEl.appendChild(span);
   });
 
+  const panel = modal.querySelector('.modal-panel');
   const stageEl = document.getElementById('video-modal-stage');
   const driveLinkEl = document.getElementById('video-modal-drive-link');
+
+  if (panel) panel.classList.toggle('is-portrait-modal', isPortrait);
+  stageEl.classList.toggle('is-portrait', isPortrait);
+  stageEl.classList.remove('is-loaded');
+  stageEl.setAttribute('dir', 'ltr');
+  stageEl.style.backgroundImage = `url("${video.thumbnail}")`;
   stageEl.innerHTML = '';
 
   const iframe = document.createElement('iframe');
   iframe.src = `https://drive.google.com/file/d/${video.driveFileId}/preview`;
   iframe.title = copy.title;
-  iframe.allow = 'autoplay; fullscreen';
+  iframe.setAttribute('dir', 'ltr');
+  iframe.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
   iframe.allowFullscreen = true;
+  iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+  iframe.addEventListener('load', () => {
+    stageEl.classList.add('is-loaded');
+  });
   stageEl.appendChild(iframe);
+
+  // Ensure iframe becomes visible even if a browser delays the load event
+  window.setTimeout(() => {
+    if (stageEl.contains(iframe)) stageEl.classList.add('is-loaded');
+  }, 1800);
 
   driveLinkEl.href = `https://drive.google.com/file/d/${video.driveFileId}/view`;
   openModal(modal);
