@@ -2166,6 +2166,7 @@ select.form-control {
     max-height: 94vh;
     max-height: 94dvh;
     border-radius: 18px;
+    overflow-x: hidden;
   }
 
   .modal-head {
@@ -2187,6 +2188,15 @@ select.form-control {
     max-height: 46dvh;
     border-radius: 12px;
     margin-bottom: 0.75rem;
+  }
+
+  .modal-video-stage:not(.is-portrait) {
+    width: calc(100% + 1.8rem);
+    margin-inline: -0.9rem;
+    margin-top: -0.78rem;
+    border-radius: 0;
+    border-inline: 0;
+    border-top: 0;
   }
 
   .modal-video-stage.is-portrait {
@@ -4054,10 +4064,12 @@ function fitPlayerIframe() {
   const h = stageEl.clientHeight;
   if (!w || !h) return;
 
-  // Give Google Drive's /preview player at least its standard 640x360 embed viewport
-  // so its playback controls stay compact along the bottom and never clip on phones.
-  const minVirtualW = 640;
-  const minVirtualH = 360;
+  // Give Google Drive's /preview player enough virtual height so controls never clip:
+  // Portrait reels already get ~1100px+ height at 640px wide; horizontal 16:9 videos on
+  // phones need a 960x540 virtual viewport so bottom Play/seek bars fit completely inside.
+  const isPortrait = stageEl.classList.contains('is-portrait');
+  const minVirtualW = isPortrait ? 640 : (w < 640 ? 960 : 640);
+  const minVirtualH = isPortrait ? 360 : (w < 640 ? 540 : 360);
   const scale = Math.min(1, w / minVirtualW, h / minVirtualH);
 
   if (scale < 0.99) {
